@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptex Analyzer: Digital Forensics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Dosis:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #10b981; /* Emerald 500 */
+            --secondary-color: #a7f3d0; /* Emerald 200 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; /* Dark GitHub background */
+            color: #c9d1d9; /* Light text */
+        }
+        .console-output {
+            font-family: 'Dosis', monospace;
+            line-height: 1.5;
+            min-height: 200px;
+        }
+        .report-section {
+            border-left: 3px solid var(--primary-color);
+            padding-left: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .scan-animation {
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            from, to { border-color: transparent; }
+            50% { border-color: var(--secondary-color); }
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500 font-dosis tracking-wider">
+                CRYPTEX ANALYZER <span class="text-xl sm:text-2xl text-emerald-300 block mt-1">(Digital Forensics Engine)</span>
+            </h1>
+            <p class="mt-2 text-gray-400 text-sm">Input a string to classify its cryptographic identity.</p>
+        </header>
+
+        <!-- Input Area -->
+        <div class="mb-6 bg-[#161b22] p-6 rounded-xl shadow-lg border border-gray-700">
+            <label for="inputString" class="block text-lg font-semibold mb-3 text-emerald-400">Target Data Stream:</label>
+            <textarea id="inputString" rows="4" 
+                      placeholder="Paste your potential hash, key, or encrypted text here..." 
+                      class="w-full p-4 text-sm bg-[#0d1117] border border-gray-600 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 text-white transition duration-300 resize-none">
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+</textarea>
+            <button onclick="runAnalysis()" id="analyzeButton" 
+                    class="mt-4 w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition duration-300 ease-in-out transform hover:scale-[1.01] focus:outline-none focus:ring-4 focus:ring-emerald-500 focus:ring-opacity-50">
+                INITIATE CRYPTOGRAPHIC ANALYSIS
+            </button>
+        </div>
+
+        <!-- Output Area (Digital Forensics Report) -->
+        <div id="outputReport" class="mt-8 bg-[#161b22] p-6 rounded-xl shadow-lg border border-gray-700 console-output hidden">
+            <h2 class="text-2xl font-bold mb-4 text-emerald-400 border-b border-gray-600 pb-2">
+                &gt; &gt; &gt; DIGITAL FORENSICS REPORT
+            </h2>
+            <div id="reportContent">
+                <!-- Analysis results will be inserted here -->
+            </div>
+            <div id="loadingIndicator" class="text-center text-emerald-300 hidden">
+                <p class="text-lg scan-animation border-r-2 border-emerald-300 inline-block pr-1">
+                    [SYSTEM SCANNING... AWAITING CLASSIFICATION]
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Constants
+        const HEX_REGEX = /^[0-9a-fA-F]+$/;
+        const BASE64_REGEX = /^[A-Za-z0-9+/=]+$/;
+
+        /**
+         * Core function to guess the cryptographic algorithm based on pattern and length.
+         * @param {string} input - The string to analyze.
+         * @returns {object} - Analysis result (type, algorithm, confidence, note).
+         */
+        function guessAlgorithm(input) {
+            const str = input.trim();
+            const len = str.length;
+
+            // Handle empty input
+            if (len === 0) {
+                return { type: 'ERROR', algorithm: 'No Input', confidence: 0, note: 'Input stream is empty. Cannot process.' };
+            }
+
+            const isHex = HEX_REGEX.test(str);
+            const isBase64 = BASE64_REGEX.test(str);
+
+            // --- 1. Common Hash Checks (Length and Charset) ---
+
+            // MD5 / NTLM (32 chars, Hex)
+            if (len === 32 && isHex) {
+                return { type: 'HASH', algorithm: 'MD5 / NTLM', confidence: 95, note: '32-character hexadecimal string. Consistent with MD5 (Message Digest) or NTLM (Windows authentication). They share the same output size.' };
+            }
+
+            // SHA-1 (40 chars, Hex)
+            if (len === 40 && isHex) {
+                return { type: 'HASH', algorithm: 'SHA-1', confidence: 98, note: '40-character hexadecimal string. Standard length for Secure Hash Algorithm 1.' };
+            }
+
+            // SHA-256 (64 chars, Hex)
+            if (len === 64 && isHex) {
+                return { type: 'HASH', algorithm: 'SHA-256', confidence: 98, note: '64-character hexadecimal string. Identified as a modern, widely adopted secure hash function.' };
+            }
+
+            // SHA-384 (96 chars, Hex)
+            if (len === 96 && isHex) {
+                 return { type: 'HASH', algorithm: 'SHA-384', confidence: 98, note: '96-character hexadecimal string. A truncated version of SHA-512 for specific security requirements.' };
+            }
+
+            // SHA-512 (128 chars, Hex)
+            if (len === 128 && isHex) {
+                return { type: 'HASH', algorithm: 'SHA-512', confidence: 98, note: '128-character hexadecimal string. Identified as a high-security hash from the SHA-2 family.' };
+            }
+            
+            // --- 2. Key Derivation Function (KDF) Checks (Prefixed) ---
+
+            // Bcrypt (Starts with $2a$, $2b$, or $2y$, total length 60)
+            if (str.match(/^\$2[ayb]\$/) && len === 60) {
+                return { type: 'KDF HASH', algorithm: 'Bcrypt', confidence: 100, note: 'Prefix ($2a$, $2y$, or $2b$) and length confirm a high-security, salt-based Bcrypt hash. Work factor is embedded.' };
+            }
+
+            // Scrypt (Starts with $s$ or $scrypt$)
+            if (str.startsWith('$s') || str.startsWith('$scrypt')) {
+                return { type: 'KDF HASH', algorithm: 'Scrypt', confidence: 100, note: 'Prefix indicates Scrypt. A memory-hard key derivation function designed to resist specialized hardware attacks.' };
+            }
+
+            // Argon2 (Starts with $argon2)
+            if (str.startsWith('$argon2')) {
+                return { type: 'KDF HASH', algorithm: 'Argon2', confidence: 100, note: 'Prefix indicates Argon2, the winner of the Password Hashing Competition (PHC) in 2015. Highly secure.' };
+            }
+            
+            // --- 3. Encoding / Ciphertext Checks ---
+
+            // Base64 (with padding) - Strong Encoded/Encrypted indicator
+            if (isBase64 && (str.endsWith('==') || str.endsWith('=')) && len > 16) {
+                return { type: 'ENCODED DATA', algorithm: 'Base64 Encoding', confidence: 85, note: 'The presence of padding characters (`=`) and the Base64 alphabet strongly suggests simple encoding, often used to contain raw binary or ciphertext.' };
+            }
+
+            // Generic Base64 / Ciphertext (no padding, but adheres to Base64 charset)
+            if (isBase64 && len > 16) {
+                return { type: 'CIPHERTEXT', algorithm: 'Generic Base64 / AES Output', confidence: 60, note: 'Matches the Base64 character set. Likely the output of a symmetric encryption cipher (like AES) that has been Base64 encoded for safe transmission.' };
+            }
+
+            // Raw Hex Data (not a standard hash length)
+            if (isHex && len > 4 && len % 2 === 0) {
+                return { type: 'CIPHERTEXT', algorithm: 'Raw Hexadecimal Key/Data', confidence: 50, note: `String is purely hexadecimal, but the length (${len}) does not match standard hash output sizes. Could be an encryption key, IV, or a raw ciphertext block.` };
+            }
+
+
+            // Default fallback
+            return { type: 'UNKNOWN', algorithm: 'Arbitrary String', confidence: 10, note: 'The input does not conform to any established cryptographic hash, KDF, or common encoding standard based on pattern and length.' };
+        }
+
+        /**
+         * Renders the analysis result into the Digital Forensics Report format.
+         * @param {object} result - The analysis result object.
+         */
+        function renderReport(result, originalString) {
+            const reportContent = document.getElementById('reportContent');
+            const confidenceColor = result.confidence >= 90 ? 'text-green-400' : 
+                                    result.confidence >= 60 ? 'text-yellow-400' : 
+                                    'text-red-400';
+            const typeColor = result.type.includes('HASH') ? 'text-red-440' : 
+                              result.type.includes('CIPHER') ? 'text-blue-400' :
+                              result.type.includes('ENCODED') ? 'text-purple-400' :
+                              'text-gray-400';
+
+            // Report generation time
+            const timestamp = new Date().toISOString();
+
+            reportContent.innerHTML = `
+                <div class="report-section mb-6">
+                    <p class="text-xs text-gray-500 mb-2">SCAN TIMESTAMP: ${timestamp}</p>
+                    <p class="text-xs text-gray-500 mb-4">INPUT LENGTH: ${originalString.length} characters</p>
+                    
+                    <h3 class="text-xl font-bold text-emerald-400 mb-2">CLASSIFICATION RESULT</h3>
+                    <p class="text-xl font-bold ${typeColor} tracking-wider uppercase">
+                        &gt; TYPE: ${result.type}
+                    </p>
+                </div>
+                
+                <div class="report-section mb-6">
+                    <h3 class="text-xl font-bold text-emerald-400 mb-2">ALGORITHM GUESS</h3>
+                    <p class="text-lg text-white font-semibold">${result.algorithm}</p>
+                </div>
+
+                <div class="report-section mb-6">
+                    <h3 class="text-xl font-bold text-emerald-400 mb-2">CONFIDENCE LEVEL</h3>
+                    <div class="w-full bg-gray-700 rounded-full h-3">
+                        <div class="h-3 rounded-full ${confidenceColor.replace('text-', 'bg-')}" style="width: ${result.confidence}%;"></div>
+                    </div>
+                    <p class="text-sm font-bold ${confidenceColor} mt-2">${result.confidence}%</p>
+                </div>
+
+                <div class="report-section">
+                    <h3 class="text-xl font-bold text-emerald-400 mb-2">FORENSIC NOTES</h3>
+                    <p class="text-sm text-gray-300 italic">${result.note}</p>
+                </div>
+            `;
+        }
+
+        /**
+         * Main execution function triggered by the button.
+         */
+        function runAnalysis() {
+            const inputElement = document.getElementById('inputString');
+            const outputReport = document.getElementById('outputReport');
+            const reportContent = document.getElementById('reportContent');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const analyzeButton = document.getElementById('analyzeButton');
+            
+            const originalString = inputElement.value;
+
+            // 1. Setup UI for loading
+            outputReport.classList.remove('hidden');
+            reportContent.innerHTML = '';
+            loadingIndicator.classList.remove('hidden');
+            analyzeButton.disabled = true;
+            analyzeButton.textContent = 'ANALYZING...';
+            analyzeButton.classList.add('opacity-70');
+
+            // 2. Simulate delay for effect (real world analysis is instantaneous)
+            setTimeout(() => {
+                const result = guessAlgorithm(originalString);
+                renderReport(result, originalString);
+
+                // 3. Reset UI
+                loadingIndicator.classList.add('hidden');
+                analyzeButton.disabled = false;
+                analyzeButton.textContent = 'INITIATE CRYPTOGRAPHIC ANALYSIS';
+                analyzeButton.classList.remove('opacity-70');
+
+            }, 750); // 0.75 second delay
+        }
+
+        // Run analysis on load for the default string
+        window.onload = runAnalysis;
+
+    </script>
+</body>
+</html>
